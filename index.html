@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Omnitrix (2005)</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omnitrix (2005)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Dynamic Colors */
+      --active-energy: #6fe620;
+      --active-energy-glow: rgba(28, 236, 10, 0.6);
+      /* Base Palette */
+      --black: #161616;
+      --gray: #393939;
+      --gray-shadow: #1e1e1e;
+      --light-gray: #717171;
+      --light-gray-shadow: #383838;
+      --white: #e9e8e6;
+      --white-shadow: #a6a6a6;
+      --green: #6fe620;
+      --red: #d10e0e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 100%);
+      overflow: hidden;
+      font-family: 'Orbitron', monospace;
+      transition: background 0.5s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--active-energy-glow) 1px, transparent 1px),
+        linear-gradient(90deg, var(--active-energy-glow) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.1;
+    }
+
+    /* Settings UI */
+    .settings-trigger {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--active-energy);
+      color: var(--active-energy);
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: 'Orbitron';
+      font-size: 10px;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+
+    .settings-trigger:hover {
+      background: var(--active-energy);
+      color: black;
+      box-shadow: 0 0 15px var(--active-energy);
+    }
+
+    .settings-panel {
+      position: fixed;
+      left: -300px;
+      top: 0;
+      width: 280px;
+      height: 100vh;
+      background: rgba(10, 10, 10, 0.95);
+      border-right: 2px solid var(--active-energy);
+      z-index: 99;
+      padding: 80px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .settings-panel.open {
+      left: 0;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 10px;
+      color: var(--active-energy);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .color-swatch-container {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.2s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.active {
+      border-color: white;
+    }
+
+    .toggle-btn {
+      background: #222;
+      border: 1px solid #444;
+      color: white;
+      padding: 8px;
+      font-size: 9px;
+      font-family: 'Orbitron';
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .toggle-btn.active {
+      border-color: var(--active-energy);
+      color: var(--active-energy);
+    }
+
+    /* Core Omnitrix Styles */
+    .omnitrix {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+      z-index: 1;
+    }
+
+    .omnitrix .base {
+      position: absolute;
+      width: 400px;
+    }
+
+    .omnitrix .cylinder {
+      position: absolute;
+      width: 228px;
+      transform: translateY(-30px);
+    }
+
+    .omnitrix .activate-btn {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transform: translateY(114px) rotateX(-30deg);
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 5;
+    }
+
+    .omnitrix .activate-btn .top {
+      position: absolute;
+      aspect-ratio: 1;
+      width: 56px;
+      border-radius: 9999px;
+      border: solid 10px var(--light-gray);
+      transition: background-color 0.3s;
+    }
+
+    /* Energy states override the base custom energy when active */
+    .omnitrix .activate-btn .top[data-color="energy"] {
+      background-color: var(--active-energy);
+    }
+
+    .omnitrix .activate-btn .top[data-color="red"] {
+      background-color: var(--red);
+    }
+
+    .omnitrix .activate-btn .top[data-color="white"] {
+      background-color: var(--white);
+    }
+
+    .omnitrix .activate-btn .side {
+      position: absolute;
+      aspect-ratio: 1;
+      width: 56px;
+      border-radius: 9999px;
+      background-color: var(--white-shadow);
+      transform: translateY(-10px);
+    }
+
+    .omnitrix .face {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 190px;
+      aspect-ratio: 1;
+      transform: translateY(-60px) rotateX(20deg);
+    }
+
+    .omnitrix .face .dial {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      aspect-ratio: 1;
+      width: 190px;
+      border-radius: 9999px;
+      box-shadow:
+        0 -6px 0 8px var(--light-gray-shadow),
+        0 -6px 0 18px var(--gray-shadow),
+        0 0 0 32px var(--light-gray);
+    }
+
+    .omnitrix .face .dial .dots {
+      position: absolute;
+      top: -6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 140%;
+      height: 100%;
+    }
+
+    .dot-wrapper {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dot {
+      position: absolute;
+      aspect-ratio: 1;
+      width: 24px;
+      border-radius: 9999px;
+      border: solid var(--gray) 4px;
+      top: -38px;
+    }
+
+    .dot[data-color="energy"] {
+      background-color: var(--active-energy);
+    }
+
+    .dot[data-color="red"] {
+      background-color: var(--red);
+    }
+
+    .dot[data-color="white"] {
+      background-color: var(--white);
+    }
+
+    .omnitrix .face .alien-select {
+      position: absolute;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .omnitrix .face .alien-select .triangle {
+      position: absolute;
+      width: 115%;
+      height: 115%;
+      background-color: var(--light-gray);
+      border: solid 10px var(--black);
+    }
+
+    .omnitrix .face .alien-select .tri-left {
+      transform: translateX(-170px) rotate(45deg);
+    }
+
+    .omnitrix .face .alien-select .tri-right {
+      transform: translateX(170px) rotate(45deg);
+    }
+
+    .omnitrix .face .alien-select .diamond {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      height: 0%;
+      width: 0%;
+      background-color: var(--active-energy);
+      border: solid 10px var(--black);
+      rotate: 45deg;
+      box-shadow: 0 0 20px var(--active-energy-glow);
+      transition: background-color 0.25s, box-shadow 0.25s;
+    }
+
+    .omnitrix .face .alien-select .diamond.state-white {
+      background-color: var(--white);
+      box-shadow: 0 0 20px rgba(233, 232, 230, 0.7);
+    }
+
+    .omnitrix .face .alien-select .diamond.state-red {
+      background-color: var(--red);
+      box-shadow: 0 0 20px rgba(209, 14, 14, 0.7);
+    }
+
+    .omnitrix .face .alien-select .diamond .alien {
+      transform: rotate(-45deg);
+      opacity: 0;
+      width: 75%;
+      height: 75%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5));
+    }
+
+    .omnitrix .face .alien-select[data-color="energy"] {
+      background-color: var(--active-energy);
+    }
+
+    .omnitrix .face .alien-select[data-color="red"] {
+      background-color: var(--red);
+    }
+
+    .omnitrix .face .alien-select[data-color="white"] {
+      background-color: var(--white);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9998;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay[data-color="energy"] {
+      background-color: var(--active-energy);
+    }
+
+    .overlay[data-color="red"] {
+      background-color: var(--red);
+    }
+
+    .hud {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .alien-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--active-energy);
+      opacity: 0;
+      transition: opacity 0.3s, color 0.3s;
+      text-shadow: 0 0 10px var(--active-energy-glow);
+    }
+
+    .alien-name.visible {
+      opacity: 1;
+    }
+
+    .hint {
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 3px;
+      color: var(--light-gray);
+      opacity: 0.6;
+    }
+
+    .alien-counter {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 10px;
+      color: var(--active-energy-glow);
+      letter-spacing: 2px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .alien-counter.visible {
+      opacity: 1;
+    }
+
+    /* Save Button & Toast */
+    .save-btn {
+      width: 100%;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.5);
+      font-family: 'Orbitron';
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s;
+      margin-top: 4px;
+    }
+
+    .save-btn:hover {
+      background: var(--active-energy);
+      border-color: var(--active-energy);
+      color: black;
+      box-shadow: 0 0 14px var(--active-energy-glow);
+    }
+
+    .save-btn.saved {
+      border-color: var(--active-energy);
+      color: var(--active-energy);
+      box-shadow: 0 0 10px var(--active-energy-glow);
+    }
+
+    .save-toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(10, 10, 10, 0.95);
+      border: 1px solid var(--active-energy);
+      color: var(--active-energy);
+      font-family: 'Orbitron';
+      font-size: 9px;
+      letter-spacing: 2px;
+      padding: 10px 20px;
+      border-radius: 4px;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 0 16px var(--active-energy-glow);
+      transition: opacity 0.3s, transform 0.3s;
+      white-space: nowrap;
+    }
+
+    .save-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .saved-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--active-energy);
+      box-shadow: 0 0 6px var(--active-energy-glow);
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .saved-dot.visible {
+      opacity: 1;
+    }
+
+    /* Color Wheel Picker */
+    .color-wheel-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .color-wheel-label {
+      font-size: 9px;
+      color: var(--light-gray);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      flex: 1;
+    }
+
+    .color-wheel-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: none;
+      cursor: pointer;
+      padding: 2px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .color-wheel-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .color-wheel-input::-webkit-color-swatch {
+      border: none;
+      border-radius: 50%;
+    }
+
+    .color-wheel-input::-moz-color-swatch {
+      border: none;
+      border-radius: 50%;
+    }
+
+    .color-wheel-input:hover,
+    .color-wheel-input:focus {
+      border-color: var(--active-energy);
+      box-shadow: 0 0 10px var(--active-energy-glow);
+      outline: none;
+    }
+
+    .color-wheel-input.active-custom {
+      border-color: white;
+      box-shadow: 0 0 12px var(--active-energy-glow);
+    }
+
+    /* SVG Styling Hook */
+    .energy-path {
+      stroke: var(--active-energy);
+    }
+
+    .energy-fill {
+      fill: var(--active-energy);
+    }
+
+    /* Hourglass symbol */
+    .hourglass-symbol {
+      position: absolute;
+      width: 55%;
+      height: 55%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform: rotate(-45deg);
+      /* counter the diamond rotation */
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hourglass-symbol svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 6px var(--active-energy-glow));
+    }
+
+    .hourglass-symbol .hg-fill {
+      fill: var(--active-energy);
+    }
+
+    .hourglass-symbol.red .hg-fill {
+      fill: var(--red);
+    }
+
+    /* Alien ability text */
+    .alien-ability {
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: var(--light-gray);
+      opacity: 0;
+      transition: opacity 0.4s 0.1s;
+      text-align: center;
+      max-width: 340px;
+      line-height: 1.6;
+      text-transform: uppercase;
+    }
+
+    .alien-ability.visible {
+      opacity: 0.75;
+    }
+
+    /* Stats bars */
+    .alien-stats {
+      display: flex;
+      gap: 12px;
+      opacity: 0;
+      transition: opacity 0.4s 0.15s;
+      pointer-events: none;
+    }
+
+    .alien-stats.visible {
+      opacity: 1;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 6px;
+      letter-spacing: 1.5px;
+      color: var(--light-gray);
+      text-transform: uppercase;
+    }
+
+    .stat-bar-track {
+      width: 36px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      background: var(--active-energy);
+      box-shadow: 0 0 4px var(--active-energy-glow);
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Transformation counter badge */
+    .transform-count {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.25);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .transform-count span {
+      color: var(--active-energy);
+      opacity: 0.7;
+    }
+
+    /* Random alien button */
+    .random-btn {
+      position: fixed;
+      top: 20px;
+      right: 120px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.4);
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: 'Orbitron';
+      font-size: 10px;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .random-btn.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .random-btn:hover {
+      background: var(--active-energy);
+      border-color: var(--active-energy);
+      color: black;
+      box-shadow: 0 0 15px var(--active-energy-glow);
+    }
+
+    /* Keyboard shortcut overlay */
+    .keys-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .keys-overlay.open {
+      display: flex;
+    }
+
+    .keys-title {
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: var(--active-energy);
+      margin-bottom: 16px;
+      text-shadow: 0 0 10px var(--active-energy-glow);
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 260px;
+    }
+
+    .key-badge {
+      min-width: 52px;
+      text-align: center;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      font-size: 9px;
+      color: white;
+      letter-spacing: 1px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .key-desc {
+      font-size: 9px;
+      color: var(--light-gray);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .keys-close {
+      margin-top: 24px;
+      font-size: 8px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 2px;
+    }
+
+    /* Scan line on activation */
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--active-energy), transparent);
+      box-shadow: 0 0 10px var(--active-energy-glow);
+      top: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 6;
+      border-radius: 0;
+    }
+
+    /* ── Sound Visualizer ── */
+    .sound-viz {
+      position: fixed;
+      bottom: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .sound-viz.visible {
+      opacity: 1;
+    }
+
+    /* ── Cinematic Mode ── */
+    body.cinematic .settings-trigger,
+    body.cinematic .random-btn,
+    body.cinematic .transform-count,
+    body.cinematic .alien-counter,
+    body.cinematic .alien-ability,
+    body.cinematic .alien-stats,
+    body.cinematic .hint {
+      opacity: 0 !important;
+      transition: opacity 0.6s ease;
+    }
+
+    body.cinematic .alien-name {
+      font-size: 22px !important;
+      letter-spacing: 10px !important;
+      transition: font-size 0.6s ease, letter-spacing 0.6s ease;
+    }
+
+    body.cinematic::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.85) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cinematic-badge {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 7px;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, 0.18);
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    body.cinematic .cinematic-badge {
+      opacity: 1;
+    }
+
+    /* Cinematic mode toggle button */
+    .cinematic-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: 'Orbitron';
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      transition: all 0.3s;
+    }
+
+    .cinematic-btn:hover {
+      border-color: var(--active-energy);
+      color: var(--active-energy);
+    }
+
+    body.cinematic .cinematic-btn {
+      color: var(--active-energy);
+      border-color: var(--active-energy);
+      box-shadow: 0 0 8px var(--active-energy-glow);
+    }
+
+    /* ── Alien image crossfade ── */
+    .alien {
+      transition: opacity 0.18s ease-out;
+    }
+
+    /* ── Recharge progress ring ── */
+    .recharge-ring {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .recharge-ring.visible {
+      opacity: 1;
+    }
+
+    .recharge-ring svg {
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 2;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: var(--red);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 125.66;
+      stroke-dashoffset: 125.66;
+      transition: stroke-dashoffset 0.3s linear, stroke 0.5s;
+    }
+
+    .ring-fill.charged {
+      stroke: var(--active-energy);
+    }
+
+    .ring-label {
+      font-family: 'Orbitron';
+      font-size: 6px;
+      fill: var(--light-gray);
+      letter-spacing: 1px;
+      text-anchor: middle;
+    }
+
+    /* ── TTS Confirmation Modal ── */
+    .tts-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .tts-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .tts-modal {
+      background: rgba(10, 10, 10, 0.97);
+      border: 1px solid var(--active-energy);
+      box-shadow: 0 0 40px var(--active-energy-glow), 0 0 80px rgba(0, 0, 0, 0.8);
+      border-radius: 8px;
+      padding: 32px 28px 24px;
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transform: scale(0.92) translateY(10px);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tts-modal-backdrop.open .tts-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .tts-modal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(111, 230, 32, 0.1);
+      border: 1px solid var(--active-energy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 16px var(--active-energy-glow);
+    }
+
+    .tts-modal-title {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--active-energy);
+      text-align: center;
+      text-shadow: 0 0 10px var(--active-energy-glow);
+    }
+
+    .tts-modal-body {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: var(--light-gray);
+      text-align: center;
+      line-height: 1.8;
+      max-width: 240px;
+    }
+
+    .tts-modal-body em {
+      color: var(--active-energy);
+      font-style: normal;
+    }
+
+    .tts-modal-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .tts-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 4px;
+      font-family: 'Orbitron';
+      font-size: 8px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-transform: uppercase;
+    }
+
+    .tts-btn-yes {
+      background: var(--active-energy);
+      border: 1px solid var(--active-energy);
+      color: black;
+      box-shadow: 0 0 12px var(--active-energy-glow);
+    }
+
+    .tts-btn-yes:hover {
+      filter: brightness(1.15);
+      box-shadow: 0 0 20px var(--active-energy-glow);
+    }
+
+    .tts-btn-no {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .tts-btn-no:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.7);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TTS Confirmation Modal -->
+  <div class="tts-modal-backdrop" id="ttsModalBackdrop" onclick="if(event.target===this) resolveTTSModal(false)">
+    <div class="tts-modal">
+      <div class="tts-modal-icon">🔊</div>
+      <div class="tts-modal-title">MASTER CONTROL ACTIVATED</div>
+      <div class="tts-modal-body">
+        Enable <em>voice announcements</em> while Master Control is active?<br><br>
+        Alien names will be spoken aloud on selection and transformation.
+      </div>
+      <div class="tts-modal-actions">
+        <button class="tts-btn tts-btn-no" onclick="resolveTTSModal(false)">NO THANKS</button>
+        <button class="tts-btn tts-btn-yes" onclick="resolveTTSModal(true)">ENABLE TTS</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="settings-trigger" onclick="toggleSettings()">SETTINGS</button>
+  <button class="random-btn" id="randomBtn" onclick="pickRandom()">RANDOM</button>
+  <button class="cinematic-btn" id="cinematicBtn" onclick="toggleCinematic()">◈ CINEMATIC</button>
+  <div class="cinematic-badge" id="cinematicBadge">CINEMATIC MODE · PRESS C TO EXIT</div>
+  <div class="transform-count" id="transformCount">TRANSFORMS: <span id="transformNum">0</span></div>
+
+  <!-- Sound visualizer canvas -->
+  <canvas class="sound-viz" id="soundViz" width="160" height="32"></canvas>
+
+  <!-- Recharge progress ring -->
+  <div class="recharge-ring" id="rechargeRing">
+    <svg width="48" height="48" viewBox="0 0 48 48">
+      <circle class="ring-track" cx="24" cy="24" r="20" />
+      <circle class="ring-fill" id="ringFill" cx="24" cy="24" r="20" transform="rotate(-90 24 24)" />
+      <text class="ring-label" x="24" y="28" id="ringLabel">RCHG</text>
+    </svg>
+  </div>
+
+  <!-- Keyboard shortcuts overlay -->
+  <div class="keys-overlay" id="keysOverlay">
+    <div class="keys-title">DESKTOP OMNITRIX CONTROLS</div>
+    <div class="key-row">
+      <div class="key-badge">SPACE / ENTER</div>
+      <div class="key-desc">Activate / Deactivate</div>
+    </div>
+    <div class="key-row">
+      <div class="key-badge">← →</div>
+      <div class="key-desc">Cycle aliens</div>
+    </div>
+    <div class="key-row">
+      <div class="key-badge">T</div>
+      <div class="key-desc">Transform</div>
+    </div>
+    <div class="key-row">
+      <div class="key-badge">R</div>
+      <div class="key-desc">Random alien</div>
+    </div>
+    <div class="key-row">
+      <div class="key-badge">SCROLL</div>
+      <div class="key-desc">Cycle aliens</div>
+    </div>
+    <div class="key-row">
+      <div class="key-badge">ESC</div>
+      <div class="key-desc">Close panels</div>
+    </div>
+    <div class="key-row">
+      <div class="key-badge">?/</div>
+      <div class="key-desc">Toggle this help</div>
+    </div>
+    <div class="keys-close">PRESS ? OR ESC TO CLOSE</div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="setting-group">
+      <div class="setting-label">Energy Color</div>
+      <div class="color-swatch-container">
+        <div class="swatch active" style="background:#6fe620" onclick="changeEnergy('#6fe620', this)"></div>
+        <div class="swatch" style="background:#00B0FF" onclick="changeEnergy('#00B0FF', this)"></div>
+        <div class="swatch" style="background:#ffd900" onclick="changeEnergy('#ffd900', this)"></div>
+        <div class="swatch" style="background:#ff0008" onclick="changeEnergy('#ff0008', this)"></div>
+        <div class="swatch" style="background:#7300ff" onclick="changeEnergy('#7300ff', this)"></div>
+      </div>
+      <div class="color-wheel-wrapper">
+        <span class="color-wheel-label">Custom Color</span>
+        <input type="color" id="colorWheelInput" class="color-wheel-input" value="#6fe620" oninput="changeEnergyCustom(this.value)" title="Pick any color" />
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Watch Material</div>
+      <button class="toggle-btn active" onclick="changeMaterial('default', this)">ORIGINAL GRAY</button>
+      <button class="toggle-btn" onclick="changeMaterial('gold', this)">ALBEDO GOLD</button>
+      <button class="toggle-btn" onclick="changeMaterial('noir', this)">NEGATIVE NOIR</button>
+      <button class="toggle-btn" onclick="changeMaterial('chrome', this)">HIGH TECH CHROME</button>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Functionality</div>
+      <button class="toggle-btn" id="masterControlBtn" onclick="toggleMasterControl()">MASTER CONTROL: OFF</button>
+    </div>
+
+    <div class="setting-group" style="margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07);">
+      <div class="setting-label" style="display:flex;align-items:center;gap:6px;">
+        <span class="saved-dot" id="savedDot"></span>PROFILE
+      </div>
+      <button class="save-btn" id="saveBtn" onclick="saveProfile()">&#128190; &nbsp;SAVE CUSTOMIZATION</button>
+      <button class="save-btn" onclick="resetProfile()" style="margin-top:6px; font-size:8px; opacity:0.5;">&#8635; &nbsp;RESET TO DEFAULT</button>
+    </div>
+  </div>
+  <div class="save-toast" id="saveToast"></div>
+
+  <div class="omnitrix">
+    <!-- Cylinder SVG -->
+    <svg class="cylinder" viewBox="0 0 182 211" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="91" cy="120.5" rx="91" ry="90.5" fill="#161616" />
+      <mask id="mask0_9_80" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="30" width="182" height="181">
+        <ellipse cx="91" cy="120.5" rx="91" ry="90.5" fill="#161616" />
+      </mask>
+      <g mask="url(#mask0_9_80)">
+        <rect width="10.6071" height="14.6302" transform="matrix(0.66304 -0.748584 0.693891 0.72008 154.261 169.04)" class="energy-fill" />
+        <path d="M150.244 148.133L134.818 184.869L141.537 196.988" class="energy-path" stroke-width="11" />
+        <path d="M130.843 158.133L115.417 194.869L122.136 206.988" class="energy-path" stroke-width="11" />
+        <rect width="10.1627" height="28.4446" transform="matrix(1 0 -0.00277904 0.999996 89.807 187.095)" class="energy-fill" />
+      </g>
+      <rect y="89" width="182" height="35" fill="#161616" />
+      <path d="M26.8284 140.991C17.526 144.986 7.67156 148.009 7.67156 148.009" class="energy-path" stroke-width="9" />
+      <path d="M18.5 156C26.6937 171.798 42.5115 185.872 55.2145 191.367L59.9976 176.545" class="energy-path" stroke-width="11" />
+      <rect width="10.1628" height="21.6548" transform="matrix(1 0 -0.00342418 0.999994 75.9319 174.117)" class="energy-fill" />
+      <path d="M159.518 149C165.523 142.5 171 134.5 174.5 126.5" class="energy-path" stroke-width="9" />
+      <ellipse cx="91" cy="89" rx="91" ry="89" fill="#161616" />
+    </svg>
+
+    <!-- Base SVG -->
+    <svg class="base" viewBox="0 0 320 298" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M161.946 17V14.5H48.9456C45.6928 27.2447 43.7283 66.7261 41.836 104.759C41.7238 107.013 41.6119 109.262 41.5 111.5C39.6569 131.774 38.9949 143.827 37.7726 166.083C37.6685 167.978 37.5604 169.946 37.4472 172C36.4473 204.5 40.8225 257.674 45.946 279C46.8312 279.138 48.3963 279.852 50.2387 280.692C55.6479 283.158 63.4473 286.713 63.4473 280C63.4473 278.5 161.946 278 161.946 278V198C111.713 197.971 71 157.464 71 107.5C71 57.5362 111.713 17.0292 161.946 17Z" fill="url(#paint0_linear_9_59)" />
+      <path d="M2.44704 147.5L40.4473 127C36.4473 179.5 38.4471 238.5 44.4471 278H11.447C-1.05264 247.5 -2.05273 196 2.44704 147.5Z" fill="url(#paint1_linear_9_59)" />
+      <path d="M13.447 86L8.94702 69.5L28.4473 75L43.447 87L42.4473 100L13.447 86Z" fill="#636363" />
+      <path d="M18.9466 15C11.947 17.5 8.94666 50.5 8.94666 69.5L43.447 87C44.9474 59.5 45.9473 33 49.447 14.5C37.9474 14.5 25.947 15 18.9466 15Z" fill="url(#paint2_linear_9_59)" />
+      <path d="M29.9473 248.5C32.4471 230.5 60.3975 157.746 80.9478 172.5C100.448 186.5 69.9478 208.5 62.9476 231.5C57.8105 248.378 54.9478 261 58.4478 273.5C59.4118 276.943 59.9474 281.5 62.9476 279.5C65.9478 277.5 62.4481 295.5 48.9478 297C38.5716 298.153 25.0863 283.501 29.9473 248.5Z" fill="url(#paint3_linear_9_59)" />
+      <path d="M56.4474 7.62939e-06C44.4475 7.62939e-06 41.9473 9.5 43.4474 14C43.8379 15.1716 45.5742 14.1267 46.4474 15C46.4474 15 68.2857 38.5 72 41.5C75.7143 44.5 84 46 89 41.5C94 37 92.9471 31.9372 89.9473 28C81.9473 17.5 68.4473 7.62939e-06 56.4474 7.62939e-06Z" fill="url(#paint4_linear_9_59)" />
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M158 17V14.5H271C274.253 27.2447 276.217 66.7261 278.11 104.759C278.222 107.013 278.334 109.262 278.446 111.5C280.289 131.774 280.951 143.827 282.173 166.083C282.277 167.978 282.385 169.946 282.498 172C283.498 204.5 279.123 257.674 274 279C273.114 279.138 271.549 279.852 269.707 280.692C264.298 283.158 256.498 286.713 256.498 280C256.498 278.5 158 278 158 278V198C208.233 197.971 248.946 157.464 248.946 107.5C248.946 57.5362 208.233 17.0292 158 17Z" fill="url(#paint5_linear_9_59)" />
+      <path d="M317.499 147.5L279.498 127C283.498 179.5 281.499 238.5 275.499 278H308.499C320.998 247.5 321.998 196 317.499 147.5Z" fill="url(#paint6_linear_9_59)" />
+      <path d="M306.499 86L310.999 69.5L291.498 75L276.499 87L277.498 100L306.499 86Z" fill="#636363" />
+      <path d="M300.999 15C307.999 17.5 310.999 50.5 310.999 69.5L276.499 87C274.998 59.5 273.998 33 270.499 14.5C281.998 14.5 293.999 15 300.999 15Z" fill="url(#paint7_linear_9_59)" />
+      <path d="M289.998 248.5C287.499 230.5 259.548 157.746 238.998 172.5C219.498 186.5 249.998 208.5 256.998 231.5C262.135 248.378 264.998 261 261.498 273.5C260.534 276.943 259.998 281.5 256.998 279.5C253.998 277.5 257.498 295.5 270.998 297C281.374 298.153 294.859 283.501 289.998 248.5Z" fill="url(#paint8_linear_9_59)" />
+      <path d="M263.498 7.62939e-06C275.498 7.62939e-06 277.998 9.5 276.498 14C276.108 15.1716 274.371 14.1267 273.498 15C273.498 15 251.66 38.5 247.946 41.5C244.231 44.5 235.946 46 230.946 41.5C225.946 37 226.999 31.9372 229.998 28C237.998 17.5 251.498 7.62939e-06 263.498 7.62939e-06Z" fill="url(#paint9_linear_9_59)" />
+      <defs>
+        <linearGradient id="paint0_linear_9_59" x1="99.6247" y1="14.5" x2="99.6247" y2="280.446" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#222222" />
+          <stop offset="0.065" stop-color="#393939" />
+          <stop offset="0.68" stop-color="#393939" />
+          <stop offset="0.855" stop-color="#1E1E1E" />
+        </linearGradient>
+        <linearGradient id="paint1_linear_9_59" x1="22.4473" y1="136.5" x2="22.2235" y2="278" gradientUnits="userSpaceOnUse">
+          <stop offset="0.435" stop-color="#717171" />
+          <stop offset="0.77" stop-color="#383838" />
+        </linearGradient>
+        <linearGradient id="paint2_linear_9_59" x1="29.1968" y1="14.5" x2="29.1968" y2="87" gradientUnits="userSpaceOnUse">
+          <stop offset="0.07" stop-color="#5B5B5B" />
+          <stop offset="0.275" stop-color="#717171" />
+        </linearGradient>
+        <linearGradient id="paint3_linear_9_59" x1="58.145" y1="170.539" x2="58.145" y2="297.063" gradientUnits="userSpaceOnUse">
+          <stop offset="0.23" stop-color="#E9E8E6" />
+          <stop offset="0.55" stop-color="#A6A6A6" />
+        </linearGradient>
+        <linearGradient id="paint4_linear_9_59" x1="67.4473" y1="0" x2="67.4473" y2="47" gradientUnits="userSpaceOnUse">
+          <stop offset="0.045" stop-color="#A6A6A6" />
+          <stop offset="0.455" stop-color="#E9E8E6" />
+        </linearGradient>
+        <linearGradient id="paint5_linear_9_59" x1="220.321" y1="14.5" x2="220.321" y2="280.446" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#222222" />
+          <stop offset="0.065" stop-color="#393939" />
+          <stop offset="0.68" stop-color="#393939" />
+          <stop offset="0.855" stop-color="#1E1E1E" />
+        </linearGradient>
+        <linearGradient id="paint6_linear_9_59" x1="297.498" y1="136.5" x2="297.722" y2="278" gradientUnits="userSpaceOnUse">
+          <stop offset="0.435" stop-color="#717171" />
+          <stop offset="0.77" stop-color="#383838" />
+        </linearGradient>
+        <linearGradient id="paint7_linear_9_59" x1="290.749" y1="14.5" x2="290.749" y2="87" gradientUnits="userSpaceOnUse">
+          <stop offset="0.07" stop-color="#5B5B5B" />
+          <stop offset="0.275" stop-color="#717171" />
+        </linearGradient>
+        <linearGradient id="paint8_linear_9_59" x1="261.801" y1="170.539" x2="261.801" y2="297.063" gradientUnits="userSpaceOnUse">
+          <stop offset="0.23" stop-color="#E9E8E6" />
+          <stop offset="0.55" stop-color="#A6A6A6" />
+        </linearGradient>
+        <linearGradient id="paint9_linear_9_59" x1="252.498" y1="0" x2="252.498" y2="47" gradientUnits="userSpaceOnUse">
+          <stop offset="0.045" stop-color="#A6A6A6" />
+          <stop offset="0.455" stop-color="#E9E8E6" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <button class="activate-btn">
+      <div class="side"></div>
+      <div class="top" data-color="energy"></div>
+    </button>
+
+    <div class="face">
+      <div class="scan-line" id="scanLine"></div>
+      <div class="dial">
+        <div class="dots">
+          <div class="dot-wrapper" style="transform: rotate(0deg)">
+            <div class="dot" data-color="energy"></div>
+          </div>
+          <div class="dot-wrapper" style="transform: rotate(90deg)">
+            <div class="dot" data-color="energy"></div>
+          </div>
+          <div class="dot-wrapper" style="transform: rotate(180deg)">
+            <div class="dot" data-color="energy"></div>
+          </div>
+          <div class="dot-wrapper" style="transform: rotate(270deg)">
+            <div class="dot" data-color="energy"></div>
+          </div>
+        </div>
+      </div>
+      <div class="alien-select" data-color="energy">
+        <div class="triangle tri-left"></div>
+        <div class="triangle tri-right"></div>
+        <div class="diamond">
+          <img class="alien" src="" alt="alien" />
+          <div class="hourglass-symbol" id="hourglassSymbol">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top triangle -->
+              <polygon points="15,10 85,10 50,50" class="hg-fill" />
+              <!-- Bottom triangle -->
+              <polygon points="15,90 85,90 50,50" class="hg-fill" />
+              <!-- Top bar -->
+              <rect x="12" y="7" width="76" height="8" rx="4" class="hg-fill" />
+              <!-- Bottom bar -->
+              <rect x="12" y="85" width="76" height="8" rx="4" class="hg-fill" />
+              <!-- Center dot -->
+              <circle cx="50" cy="50" r="5" class="hg-fill" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" data-color="energy"></div>
+
+  <div class="hud">
+    <div class="alien-name" id="alienName">—</div>
+    <div class="alien-ability" id="alienAbility"></div>
+    <div class="alien-stats" id="alienStats">
+      <div class="stat-item">
+        <div class="stat-label">PWR</div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" id="statPwr" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">SPD</div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" id="statSpd" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">DEF</div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" id="statDef" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hint" id="hintText">PRESS BUTTON TO ACTIVATE</div>
+  </div>
+
+  <div class="alien-counter" id="alienCounter">01 / 22</div>
+
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+  <script>
+    "use strict";
+    const ALIENS = [{
+        name: "Feedback",
+        src: "https://i.ibb.co/qY4dGyBb/1000020085-sprite-021.png",
+        ability: "Absorbs & redirects energy blasts",
+        pwr: 75,
+        spd: 70,
+        def: 55
+      },
+      {
+        name: "Bloxx",
+        src: "https://i.ibb.co/fGCR2R7P/1000020085-sprite-022.png",
+        ability: "Shapeshifts into any structure",
+        pwr: 80,
+        spd: 40,
+        def: 90
+      },
+      {
+        name: "Gravattack",
+        src: "https://i.ibb.co/1fSM6RqC/Picsart-26-03-12-18-42-45-900.png",
+        ability: "Controls gravitational fields",
+        pwr: 85,
+        spd: 50,
+        def: 70
+      },
+      {
+        name: "Eatle",
+        src: "https://i.ibb.co/ccpPjg0Y/Picsart-26-03-12-18-33-36-581.png",
+        ability: "Devours matter, fires energy beams",
+        pwr: 90,
+        spd: 55,
+        def: 80
+      },
+      {
+        name: "Clockwork",
+        src: "https://i.ibb.co/Gvf0yvMG/1000020085-sprite-024.png",
+        ability: "Manipulates the flow of time",
+        pwr: 95,
+        spd: 30,
+        def: 60
+      },
+      {
+        name: "Whampire",
+        src: "https://i.ibb.co/xtG3wyKm/1000020085-sprite-020.png",
+        ability: "Life-force drain & hypnosis",
+        pwr: 70,
+        spd: 80,
+        def: 50
+      },
+      {
+        name: "Terraspin",
+        src: "https://i.ibb.co/XxVPRqRN/1000020085-sprite-014.png",
+        ability: "Indestructible shell & water jets",
+        pwr: 68,
+        spd: 55,
+        def: 100
+      },
+      {
+        name: "Swampfire",
+        src: "https://i.ibb.co/wNdFWgZh/1000020085-sprite-019.png",
+        ability: "Pyrokinesis & rapid plant growth",
+        pwr: 85,
+        spd: 60,
+        def: 75
+      },
+      {
+        name: "Shocksquatch",
+        src: "https://i.ibb.co/MkPt0tj7/1000020085-sprite-018.png",
+        ability: "Discharges electric bolts at will",
+        pwr: 80,
+        spd: 75,
+        def: 65
+      },
+      {
+        name: "Rath",
+        src: "https://i.ibb.co/Ldb46Qyv/1000020085-sprite-015.png",
+        ability: "Unstoppable brute strength & claws",
+        pwr: 100,
+        spd: 70,
+        def: 60
+      },
+      {
+        name: "Cannonbolt",
+        src: "https://i.ibb.co/fVxh3FCS/1000020085-sprite-023.png",
+        ability: "curl into a nearly indestructible Wrecking Ball",
+        pwr: 79,
+        spd: 95,
+        def: 55
+      },
+      {
+        name: "Atomix",
+        src: "https://i.ibb.co/tMDMX6gt/1000020085-sprite-016.png",
+        ability: "Nuclear blasts & fusion energy",
+        pwr: 100,
+        spd: 65,
+        def: 80
+      },
+      {
+        name: "Diamondhead",
+        src: "https://assets.codepen.io/8292695/diamondhead.svg",
+        ability: "Crystalline body & razor projectiles",
+        pwr: 80,
+        spd: 55,
+        def: 95
+      },
+      {
+        name: "Fourarms",
+        src: "https://assets.codepen.io/8292695/fourarms.svg",
+        ability: "Quad arms for overwhelming strength",
+        pwr: 95,
+        spd: 50,
+        def: 80
+      },
+      {
+        name: "Ghostfreak",
+        src: "https://assets.codepen.io/8292695/ghostfreak.svg",
+        ability: "Intangibility, possession & flight",
+        pwr: 70,
+        spd: 85,
+        def: 65
+      },
+      {
+        name: "Greymatter",
+        src: "https://assets.codepen.io/8292695/greymatter.svg",
+        ability: "Hyper-intelligence & microscopic size",
+        pwr: 30,
+        spd: 60,
+        def: 20
+      },
+      {
+        name: "Heatblast",
+        src: "https://assets.codepen.io/8292695/heatblast.svg",
+        ability: "Pyrokinesis & heat-powered flight",
+        pwr: 85,
+        spd: 70,
+        def: 65
+      },
+      {
+        name: "Ripjaws",
+        src: "https://assets.codepen.io/8292695/ripjaws.svg",
+        ability: "Aquatic predator with crushing jaws",
+        pwr: 80,
+        spd: 75,
+        def: 60
+      },
+      {
+        name: "Stinkfly",
+        src: "https://assets.codepen.io/8292695/stinkfly.svg",
+        ability: "Flight & toxic slime projectiles",
+        pwr: 65,
+        spd: 80,
+        def: 50
+      },
+      {
+        name: "Upgrade",
+        src: "https://assets.codepen.io/8292695/upgrade.svg",
+        ability: "Merges with & upgrades any technology",
+        pwr: 75,
+        spd: 60,
+        def: 70
+      },
+      {
+        name: "Wildmutt",
+        src: "https://assets.codepen.io/8292695/wildmutt.svg",
+        ability: "Enhanced senses & feral agility",
+        pwr: 75,
+        spd: 90,
+        def: 55
+      },
+      {
+        name: "XLR8",
+        src: "https://assets.codepen.io/8292695/xlr8.svg",
+        ability: "Hypersonic speed & razor-sharp tail",
+        pwr: 60,
+        spd: 100,
+        def: 45
+      }
+    ];
+    const soundsUrl = "https://assets.codepen.io/8292695/";
+    const SOUNDS = {
+      activation: `${soundsUrl}activation.mp3`,
+      depleteTimeout: `${soundsUrl}deplete-timeout.mp3`,
+      hoverAlien: `${soundsUrl}hover-alien.mp3`,
+      recharged: `${soundsUrl}recharged.mp3`,
+      transformation: `${soundsUrl}transformation.mp3`,
+      twist1: `${soundsUrl}twist-1.mp3`,
+      twist2: `${soundsUrl}twist-2.mp3`,
+      twist3: `${soundsUrl}twist-3.mp3`,
+      twist4: `${soundsUrl}twist-4.mp3`,
+      twist5: `${soundsUrl}twist-5.mp3`,
+      twist6: `${soundsUrl}twist-6.mp3`
+    };
+    /* --- CUSTOMIZATION LOGIC --- */
+    function toggleSettings() {
+      document.getElementById('settingsPanel').classList.toggle('open');
+    }
+
+    function changeEnergy(color, el) {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      // Deactivate custom wheel highlight when a swatch is chosen
+      document.getElementById('colorWheelInput').classList.remove('active-custom');
+      applyEnergyColor(color);
+    }
+
+    function changeEnergyCustom(color) {
+      // Deactivate all swatches, highlight the wheel
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      document.getElementById('colorWheelInput').classList.add('active-custom');
+      applyEnergyColor(color);
+    }
+
+    function applyEnergyColor(color) {
+      document.documentElement.style.setProperty('--active-energy', color);
+      if (color.startsWith('#')) {
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        document.documentElement.style.setProperty('--active-energy-glow', `rgba(${r}, ${g}, ${b}, 0.6)`);
+      }
+    }
+
+    function changeMaterial(type, el) {
+      const panel = document.getElementById('settingsPanel');
+      panel.querySelectorAll('.toggle-btn').forEach(b => {
+        if (b.id !== "masterControlBtn") b.classList.remove('active');
+      });
+      el.classList.add('active');
+      const stops = {
+        default: ["#222222", "#393939", "#393939", "#1E1E1E"],
+        gold: ["#4a3a00", "#d4af37", "#f9d71c", "#8b6508"],
+        noir: ["#000000", "#111111", "#222222", "#050505"],
+        chrome: ["#333333", "#e0e0e0", "#ffffff", "#777777"]
+      };
+      const selected = stops[type];
+      const gradients = ['paint0_linear_9_59', 'paint5_linear_9_59'];
+      gradients.forEach(id => {
+        const grad = document.getElementById(id);
+        const stopEls = grad.querySelectorAll('stop');
+        stopEls[0].setAttribute('stop-color', selected[0]);
+        stopEls[1].setAttribute('stop-color', selected[1]);
+        stopEls[2].setAttribute('stop-color', selected[2]);
+        stopEls[3].setAttribute('stop-color', selected[3]);
+      });
+    }
+    let masterControl = false;
+    let ttsEnabled = false;
+    /* ── TTS helpers ── */
+    // Phonetic overrides — what TTS should actually say
+    const TTS_PHONETIC = {
+      'XLR8': 'Accelerate',
+      'Ghostfreak': 'Ghost freak',
+      'Greymatter': 'Grey matter',
+      'Shocksquatch': 'Shock squatch',
+      'Gravattack': 'Grav attack',
+      'Cannonbolt': 'Cannonbolt',
+      'Whampire': 'Wham pire',
+      'Swampfire': 'Swamp fire',
+      'Fourarms': 'Four arms',
+      'Eatle': 'Eetle',
+      'Bloxx': 'Blocks',
+      'Terrapin': 'Terraus pin',
+    };
+
+    function ttsPhonetic(name) {
+      return TTS_PHONETIC[name] || name;
+    }
+    // Debounce state — speak only after the user pauses scrolling
+    let ttsDebounceTimer = null;
+    let ttsFadeTimer = null;
+    let ttsCurrentUtt = null;
+    let ttsCurrentVolNode = null; // Web Audio gain for live fade
+    const TTS_DEBOUNCE_MS = 420; // wait this long after last scroll before speaking
+    const TTS_FADE_MS = 180; // fade-out duration when interrupted mid-speech
+    // AudioContext for live volume fade
+    let ttsAudioCtx = null;
+
+    function getTTSAudioCtx() {
+      if (!ttsAudioCtx) ttsAudioCtx = new(window.AudioContext || window.webkitAudioContext)();
+      return ttsAudioCtx;
+    }
+
+    function cancelTTSSpeech(fade = false) {
+      clearTimeout(ttsDebounceTimer);
+      clearTimeout(ttsFadeTimer);
+      ttsDebounceTimer = null;
+      if (!window.speechSynthesis) return;
+      if (fade && window.speechSynthesis.speaking) {
+        // Fade volume down then cancel — achieved by rapidly stepping volume on the utterance
+        // SpeechSynthesis doesn't expose a volume ramp, so we step it down in small intervals
+        let steps = 6;
+        let vol = ttsCurrentUtt ? ttsCurrentUtt.volume : 1;
+        const stepSize = vol / steps;
+        const stepMs = TTS_FADE_MS / steps;
+        (function fadeStep(s) {
+          if (s <= 0 || !window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            return;
+          }
+          if (ttsCurrentUtt) {
+            // Can't change volume mid-utterance on all browsers, but setting it is harmless
+            ttsCurrentUtt.volume = Math.max(0, ttsCurrentUtt.volume - stepSize);
+          }
+          ttsFadeTimer = setTimeout(() => fadeStep(s - 1), stepMs);
+        })(steps);
+        // Guarantee cancel after fade completes
+        setTimeout(() => window.speechSynthesis.cancel(), TTS_FADE_MS + 20);
+      } else {
+        window.speechSynthesis.cancel();
+      }
+      ttsCurrentUtt = null;
+    }
+
+    function speakText(text, immediate = false) {
+      if (!ttsEnabled || !window.speechSynthesis) return;
+      // Always cancel any in-progress debounce; fade out if already speaking
+      const wasSpeaking = window.speechSynthesis.speaking;
+      cancelTTSSpeech(wasSpeaking && !immediate);
+
+      function doSpeak() {
+        window.speechSynthesis.cancel(); // ensure clean slate
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.rate = 0.95;
+        utt.pitch = 0.85;
+        utt.volume = 1;
+        ttsCurrentUtt = utt;
+        window.speechSynthesis.speak(utt);
+      }
+      if (immediate) {
+        doSpeak();
+      } else {
+        // Debounce: only speak after user stops scrolling for TTS_DEBOUNCE_MS
+        ttsDebounceTimer = setTimeout(doSpeak, TTS_DEBOUNCE_MS);
+      }
+    }
+    // Speak alien name with debounce (for scroll cycling)
+    function speakAlienName(alien) {
+      if (!ttsEnabled) return;
+      speakText(ttsPhonetic(alien.name), false);
+    }
+    // Speak immediately (for transformations, announcements)
+    function speakImmediate(text) {
+      if (!ttsEnabled) return;
+      speakText(text, true);
+    }
+
+    function openTTSModal() {
+      document.getElementById('ttsModalBackdrop').classList.add('open');
+    }
+
+    function closeTTSModal() {
+      document.getElementById('ttsModalBackdrop').classList.remove('open');
+    }
+
+    function resolveTTSModal(enableTTS) {
+      ttsEnabled = enableTTS;
+      closeTTSModal();
+      if (enableTTS) {
+        showToast('TTS ENABLED');
+        speakImmediate('Master Control activated. Voice announcements enabled.');
+      }
+    }
+
+    function toggleMasterControl() {
+      masterControl = !masterControl;
+      const btn = document.getElementById('masterControlBtn');
+      btn.classList.toggle('active');
+      btn.textContent = `MASTER CONTROL: ${masterControl ? 'ON' : 'OFF'}`;
+      if (masterControl) {
+        // Ask about TTS
+        openTTSModal();
+        if (!recharged) completeRecharge();
+      } else {
+        // Turning off — also disable TTS
+        ttsEnabled = false;
+        cancelTTSSpeech(false);
+      }
+    }
+    /* --- PROFILE SAVE / LOAD --- */
+    const PROFILE_KEY = 'omnitrix_profile_v1';
+
+    function saveProfile() {
+      const energyColor = getComputedStyle(document.documentElement)
+        .getPropertyValue('--active-energy').trim();
+      // Detect active material
+      const matBtns = ['default', 'gold', 'noir', 'chrome'];
+      let activeMaterial = 'default';
+      matBtns.forEach(m => {
+        const btn = document.querySelector(`.toggle-btn[onclick*="'${m}'"]`);
+        if (btn && btn.classList.contains('active')) activeMaterial = m;
+      });
+      const profile = {
+        energyColor,
+        material: activeMaterial,
+        masterControl
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      // Visual feedback
+      const saveBtn = document.getElementById('saveBtn');
+      const savedDot = document.getElementById('savedDot');
+      saveBtn.classList.add('saved');
+      saveBtn.textContent = '✓  SAVED';
+      savedDot.classList.add('visible');
+      showToast('OMNITRIX SKIN SAVED');
+      setTimeout(() => {
+        saveBtn.classList.remove('saved');
+        saveBtn.innerHTML = '&#128190; &nbsp;SAVE CUSTOMIZATION';
+      }, 2000);
+    }
+
+    function loadProfile() {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      try {
+        const profile = JSON.parse(raw);
+        // Restore energy color
+        if (profile.energyColor) {
+          const hex = profile.energyColor;
+          // Try to match a swatch
+          const swatches = document.querySelectorAll('.swatch');
+          let matched = false;
+          swatches.forEach(s => {
+            const swatchColor = s.style.background.toLowerCase();
+            if (swatchColor === hex.toLowerCase()) {
+              s.classList.add('active');
+              matched = true;
+            }
+          });
+          if (!matched) {
+            // Custom color — activate wheel
+            const wheel = document.getElementById('colorWheelInput');
+            wheel.value = hex;
+            wheel.classList.add('active-custom');
+          }
+          applyEnergyColor(hex);
+          document.getElementById('colorWheelInput').value = hex;
+        }
+        // Restore material
+        if (profile.material) {
+          const btn = document.querySelector(`.toggle-btn[onclick*="'${profile.material}'"]`);
+          if (btn) changeMaterial(profile.material, btn);
+        }
+        // Restore master control
+        if (profile.masterControl && !masterControl) {
+          toggleMasterControl();
+        }
+        // Show saved dot to indicate a profile is loaded
+        document.getElementById('savedDot').classList.add('visible');
+      } catch (e) {
+        /* corrupt save — ignore */ }
+    }
+
+    function resetProfile() {
+      localStorage.removeItem(PROFILE_KEY);
+      document.getElementById('savedDot').classList.remove('visible');
+      // Reset energy to green
+      const firstSwatch = document.querySelector('.swatch');
+      changeEnergy('#6fe620', firstSwatch);
+      document.getElementById('colorWheelInput').value = '#6fe620';
+      // Reset material to default
+      const defaultBtn = document.querySelector(`.toggle-btn[onclick*="'default'"]`);
+      if (defaultBtn) changeMaterial('default', defaultBtn);
+      // Reset master control
+      if (masterControl) toggleMasterControl();
+      showToast('RESET TO DEFAULT');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('saveToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+    /* --- CORE APP LOGIC --- */
+    const activateBtn = document.querySelector(".activate-btn");
+    const watchFace = document.querySelector(".alien-select");
+    const dots = document.querySelectorAll(".dot");
+    const btnTop = document.querySelector(".activate-btn > .top");
+    const overlay = document.querySelector(".overlay");
+    const alienImage = document.querySelector(".alien");
+    const alienNameEl = document.getElementById("alienName");
+    const alienCounter = document.getElementById("alienCounter");
+    const hintText = document.getElementById("hintText");
+    const hourglassEl = document.getElementById("hourglassSymbol");
+    const diamondEl = document.querySelector(".diamond");
+    const alienAbilityEl = document.getElementById("alienAbility");
+    const alienStatsEl = document.getElementById("alienStats");
+    const statPwrEl = document.getElementById("statPwr");
+    const statSpdEl = document.getElementById("statSpd");
+    const statDefEl = document.getElementById("statDef");
+    const randomBtn = document.getElementById("randomBtn");
+    const transformNumEl = document.getElementById("transformNum");
+    const scanLineEl = document.getElementById("scanLine");
+    const keysOverlay = document.getElementById("keysOverlay");
+    // Persistent transform counter
+    let transformTotal = parseInt(localStorage.getItem("omnitrix_transforms") || "0");
+    transformNumEl.textContent = transformTotal;
+    // Restore saved customization
+    loadProfile();
+    const hoverAudio1 = new Audio(SOUNDS.hoverAlien);
+    const hoverAudio2 = new Audio(SOUNDS.hoverAlien);
+    const twistSound = new Audio();
+    const transformAudio = new Audio(SOUNDS.transformation);
+    const SCROLL_THRESHOLD = 120;
+    const FACE_DISPLACEMENT = 170;
+    let active = false;
+    let recharged = true;
+    let transformed = false;
+    let soundIdx = 0;
+    let dotsRotation = 0;
+    let accumulatedScroll = 0;
+    let alienIdx = 0;
+    let hoverLoopRunning = false;
+
+    function currentAlien() {
+      return ALIENS[alienIdx];
+    }
+
+    function updateHUD() {
+      const a = currentAlien();
+      alienNameEl.textContent = a.name.toUpperCase();
+      alienCounter.textContent = `${String(alienIdx + 1).padStart(2,'0')} / ${ALIENS.length}`;
+      alienAbilityEl.textContent = a.ability;
+      // Announce alien name via TTS — debounced so rapid scrolling doesn't spam
+      if (active && ttsEnabled) speakAlienName(a);
+      // Animate stat bars
+      requestAnimationFrame(() => {
+        statPwrEl.style.width = a.pwr + '%';
+        statSpdEl.style.width = a.spd + '%';
+        statDefEl.style.width = a.def + '%';
+      });
+    }
+
+    function setWatchState(state) {
+      // state can be 'energy', 'red', 'white'
+      watchFace.dataset.color = state;
+      dots.forEach(dot => {
+        dot.dataset.color = state;
+      });
+      btnTop.dataset.color = state;
+      overlay.dataset.color = state;
+      // Drive diamond color
+      diamondEl.classList.remove("state-white", "state-red");
+      if (state === "white") diamondEl.classList.add("state-white");
+      if (state === "red") diamondEl.classList.add("state-red");
+    }
+
+    function resetWatchPosition() {
+      gsap.to(".face", {
+        y: -60,
+        duration: 0.3
+      });
+      gsap.to(".cylinder", {
+        y: -30,
+        duration: 0.3
+      });
+    }
+
+    function resetDialFace(collapseDiamond = true) {
+      gsap.to(".tri-left", {
+        x: 0,
+        duration: 0.3
+      });
+      gsap.to(".tri-right", {
+        x: 0,
+        duration: 0.3
+      });
+      if (collapseDiamond) {
+        gsap.to(".diamond", {
+          width: 0,
+          height: 0,
+          opacity: 0,
+          duration: 0.3
+        });
+      }
+      gsap.to(".alien", {
+        opacity: 0,
+        duration: 0.2
+      });
+      // Reset dots rotation back to default
+      dotsRotation = 0;
+      gsap.to(".dots", {
+        rotation: 0,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+    }
+
+    function startHoverLoop() {
+      if (hoverLoopRunning) return;
+      hoverLoopRunning = true;
+      let cur = "a";
+      (function loop() {
+        if (!active || transformed) {
+          hoverLoopRunning = false;
+          return;
+        }
+        const p = cur === "a" ? hoverAudio1 : hoverAudio2;
+        cur = cur === "a" ? "b" : "a";
+        p.currentTime = 0;
+        p.play().catch(() => {});
+        setTimeout(loop, 2575);
+      })();
+    }
+
+    function stopHoverLoop() {
+      hoverAudio1.pause();
+      hoverAudio1.currentTime = 0;
+      hoverAudio2.pause();
+      hoverAudio2.currentTime = 0;
+      hoverLoopRunning = false;
+    }
+
+    function twistDial(direction) {
+      if (direction === "cw") {
+        dotsRotation += 30;
+        alienIdx = (alienIdx + 1) % ALIENS.length;
+      } else {
+        dotsRotation -= 30;
+        alienIdx = (alienIdx - 1 + ALIENS.length) % ALIENS.length;
+      }
+      gsap.to(".dots", {
+        rotation: dotsRotation,
+        duration: 0.3,
+        ease: "power2.out"
+      });
+      soundIdx = (soundIdx % 6) + 1;
+      twistSound.src = SOUNDS[`twist${soundIdx}`];
+      twistSound.currentTime = 0;
+      twistSound.play().catch(() => {});
+      alienImage.src = currentAlien().src;
+      updateHUD();
+    }
+
+    function blinkRed(n, duration) {
+      const tl = gsap.timeline();
+      const freq = duration / (2 * n);
+      for (let i = 0; i < 2 * n; i++) {
+        tl.to({}, {
+          duration: freq / 1000,
+          onStart: () => {
+            setWatchState(i % 2 === 0 ? "red" : "white");
+            if (i % 2 === 0) {
+              hourglassEl.classList.add("red");
+            } else {
+              hourglassEl.classList.remove("red");
+            }
+          }
+        });
+      }
+      return tl;
+    }
+
+    function deactivate() {
+      if (!active) return;
+      active = false;
+      stopHoverLoop();
+      gsap.timeline()
+        // First hide alien, show hourglass briefly in energy color
+        .to(".alien", {
+          opacity: 0,
+          duration: 0.15
+        })
+        .call(() => {
+          hourglassEl.style.opacity = "1";
+          hourglassEl.classList.remove("red");
+        })
+        // Triangles close back over the diamond
+        .to(".tri-left", {
+          x: 0,
+          duration: 0.35,
+          ease: "power2.in"
+        }, "+=0.05")
+        .to(".tri-right", {
+          x: 0,
+          duration: 0.35,
+          ease: "power2.in"
+        }, "<")
+        // Diamond collapses as triangles finish closing
+        .to(".diamond", {
+          width: 0,
+          height: 0,
+          opacity: 0,
+          duration: 0.25
+        }, "-=0.1")
+        .call(() => {
+          hourglassEl.style.opacity = "0";
+        })
+        // Face and cylinder slide back down
+        .to(".face", {
+          y: -60,
+          duration: 0.3
+        }, "<")
+        .to(".cylinder", {
+          y: -30,
+          duration: 0.3
+        }, "<")
+        .call(() => {
+          alienNameEl.classList.remove("visible");
+          alienCounter.classList.remove("visible");
+          alienAbilityEl.classList.remove("visible");
+          alienStatsEl.classList.remove("visible");
+          randomBtn.classList.remove("visible");
+          hintText.textContent = "PRESS BUTTON TO ACTIVATE";
+          // Reset dial rotation on manual deactivate
+          dotsRotation = 0;
+          gsap.to(".dots", {
+            rotation: 0,
+            duration: 0.4,
+            ease: "power2.out"
+          });
+          // Ensure diamond color resets to energy for next activation
+          diamondEl.classList.remove("state-white", "state-red");
+        });
+    }
+
+    function activate() {
+      if (active && !transformed) {
+        deactivate();
+        return;
+      }
+      if (active || !recharged || transformed) return;
+      active = true;
+      alienImage.src = currentAlien().src;
+      updateHUD();
+      alienNameEl.classList.add("visible");
+      alienCounter.classList.add("visible");
+      alienAbilityEl.classList.add("visible");
+      alienStatsEl.classList.add("visible");
+      randomBtn.classList.add("visible");
+      const isMobile = ('ontouchstart' in window);
+      hintText.textContent = isMobile ?
+        "SWIPE TO SELECT · TAP FACE TO TRANSFORM" :
+        "SCROLL TO SELECT · CLICK FACE TO TRANSFORM";
+      new Audio(SOUNDS.activation).play().catch(() => {});
+      // Scan line sweep
+      gsap.timeline()
+        .set(scanLineEl, {
+          opacity: 1,
+          top: "0%"
+        })
+        .to(scanLineEl, {
+          top: "100%",
+          duration: 0.55,
+          ease: "power1.in"
+        })
+        .set(scanLineEl, {
+          opacity: 0
+        });
+      gsap.timeline()
+        .to(".face", {
+          y: -100,
+          duration: 0.15,
+          delay: 0.18
+        })
+        .to(".cylinder", {
+          y: -70,
+          duration: 0.15
+        }, "<")
+        .to(".tri-left", {
+          x: FACE_DISPLACEMENT,
+          duration: 0.5,
+          ease: "back.out(1.2)"
+        })
+        .to(".tri-right", {
+          x: -FACE_DISPLACEMENT,
+          duration: 0.5,
+          ease: "back.out(1.2)"
+        }, "<")
+        .set(".diamond", {
+          opacity: 1
+        }, "<0.07")
+        .call(() => {
+          // Show hourglass as diamond opens
+          hourglassEl.style.opacity = "1";
+          hourglassEl.classList.remove("red");
+        })
+        .to(".diamond", {
+          width: "80%",
+          height: "80%",
+          duration: 0.5,
+          ease: "elastic.out(1, 0.75)"
+        }, "<")
+        .to(".alien", {
+          opacity: 1,
+          duration: 0.3
+        })
+        .call(() => {
+          // Hide hourglass once alien is visible
+          hourglassEl.style.opacity = "0";
+          setTimeout(startHoverLoop, 200);
+        });
+    }
+
+    function goHero() {
+      if (!active || !recharged || transformed) return;
+      transformed = true;
+      stopHoverLoop();
+      transformAudio.currentTime = 0;
+      transformAudio.play().catch(() => {});
+      transformTotal++;
+      localStorage.setItem("omnitrix_transforms", transformTotal);
+      transformNumEl.textContent = transformTotal;
+      gsap.timeline()
+        .to(".face", {
+          y: -60,
+          duration: 0.1,
+          ease: "power4.in"
+        })
+        .to(".cylinder", {
+          y: -30,
+          duration: 0.1,
+          ease: "power4.in"
+        }, "<")
+        .call(() => {
+          // Hide alien silhouette, show hourglass for the flash
+          gsap.to(".alien", {
+            opacity: 0,
+            duration: 0.05
+          });
+        })
+        .set(".overlay", {
+          display: "block",
+          opacity: 0
+        })
+        .to(".overlay", {
+          opacity: 1,
+          duration: 0.1
+        })
+        .to(".overlay", {
+          opacity: 0,
+          duration: 0.4,
+          delay: 0.4
+        })
+        .call(() => {
+          setWatchState("white");
+          // Show hourglass in the "transformed" white state so it flashes during timeout
+          hourglassEl.style.opacity = "1";
+          hourglassEl.classList.remove("red");
+          if (!masterControl) {
+            startTimeout(5000);
+          } else {
+            hintText.textContent = "MASTER CONTROL ACTIVE";
+            speakImmediate(ttsPhonetic(currentAlien().name) + ' Form Active.');
+          }
+        });
+    }
+
+    function startTimeout(duration) {
+      setTimeout(() => {
+        if (masterControl) return; // Fail safe
+        new Audio(SOUNDS.depleteTimeout).play().catch(() => {});
+        gsap.timeline()
+          .add(blinkRed(3, 3000))
+          .add(blinkRed(3, 1500))
+          .add(blinkRed(2, 1500))
+          // Red overlay covers everything — reset behind it
+          .call(() => {
+            overlay.dataset.color = "red";
+          })
+          .set(".overlay", {
+            display: "block",
+            opacity: 0,
+            backgroundColor: "var(--red)"
+          })
+          .to(".overlay", {
+            opacity: 1,
+            duration: 0.4
+          })
+          .call(() => {
+            active = false;
+            transformed = false;
+            // Reset geometry hidden under the red overlay
+            setWatchState("red");
+            resetWatchPosition();
+            resetDialFace(false); // keep diamond open for now — still under overlay
+            hourglassEl.classList.remove("red");
+            hourglassEl.style.opacity = "0";
+            alienNameEl.classList.remove("visible");
+            alienCounter.classList.remove("visible");
+            alienAbilityEl.classList.remove("visible");
+            alienStatsEl.classList.remove("visible");
+            randomBtn.classList.remove("visible");
+            hintText.textContent = "RECHARGING...";
+          })
+          // Hold red overlay, then fade out to reveal the reset watch (diamond still open, red)
+          .to(".overlay", {
+            opacity: 0,
+            duration: 0.4,
+            delay: 0.5
+          })
+          .call(() => {
+            // Now collapse diamond after it's visible in red recharging state
+            gsap.to(".diamond", {
+              width: 0,
+              height: 0,
+              opacity: 0,
+              duration: 0.4,
+              ease: "power2.in"
+            });
+            gsap.to(".tri-left", {
+              x: 0,
+              duration: 0.4
+            });
+            gsap.to(".tri-right", {
+              x: 0,
+              duration: 0.4
+            });
+            recharged = false;
+            startRecharge(3000);
+          })
+          .set(".overlay", {
+            display: "none",
+            backgroundColor: "var(--active-energy)"
+          });
+      }, duration);
+    }
+
+    function startRecharge(duration) {
+      setTimeout(() => {
+        if (recharged) return;
+        completeRecharge();
+      }, duration);
+    }
+
+    function completeRecharge() {
+      new Audio(SOUNDS.recharged).play().catch(() => {});
+      setWatchState("energy");
+      recharged = true;
+      overlay.dataset.color = "energy";
+      hintText.textContent = "PRESS BUTTON TO ACTIVATE";
+      // Snap diamond color back to energy (class already cleared by setWatchState)
+      diamondEl.classList.remove("state-white", "state-red");
+    }
+    /* --- RANDOM ALIEN --- */
+    function pickRandom() {
+      if (!active || (transformed && !masterControl)) return;
+      const prev = alienIdx;
+      let next = prev;
+      if (ALIENS.length > 1) {
+        while (next === prev) next = Math.floor(Math.random() * ALIENS.length);
+      }
+      const diff = next - prev;
+      // Rotate to land on the chosen alien
+      dotsRotation += diff * 30;
+      alienIdx = next;
+      gsap.to(".dots", {
+        rotation: dotsRotation,
+        duration: 0.5,
+        ease: "back.out(1.2)"
+      });
+      soundIdx = (soundIdx % 6) + 1;
+      twistSound.src = SOUNDS[`twist${soundIdx}`];
+      twistSound.currentTime = 0;
+      twistSound.play().catch(() => {});
+      alienImage.src = currentAlien().src;
+      updateHUD();
+    }
+    /* --- KEYBOARD CHEATSHEET --- */
+    function toggleKeys() {
+      keysOverlay.classList.toggle('open');
+    }
+    /* --- EVENT LISTENERS --- */
+    activateBtn.addEventListener("mousedown", () => {
+      gsap.to(".activate-btn > .top", {
+        y: 10,
+        duration: 0.1
+      });
+    });
+    activateBtn.addEventListener("mouseup", () => {
+      gsap.to(".activate-btn > .top", {
+        y: 0,
+        duration: 0.1
+      });
+      activate();
+    });
+    // Touch support for activate button
+    activateBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      gsap.to(".activate-btn > .top", {
+        y: 10,
+        duration: 0.1
+      });
+    }, {
+      passive: false
+    });
+    activateBtn.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      gsap.to(".activate-btn > .top", {
+        y: 0,
+        duration: 0.1
+      });
+      activate();
+    }, {
+      passive: false
+    });
+    watchFace.addEventListener("click", () => {
+      if (active && recharged && !transformed) {
+        goHero();
+      } else if (transformed && masterControl) {
+        // Toggle back in master control
+        transformed = false;
+        setWatchState("energy");
+        hourglassEl.classList.remove("red");
+        // Re-show alien when reverting
+        gsap.to(".alien", {
+          opacity: 1,
+          duration: 0.2
+        });
+        hourglassEl.style.opacity = "0";
+      }
+    });
+    // Touch support for watch face tap
+    watchFace.addEventListener("touchend", (e) => {
+      // Only treat as tap if finger didn't move much (not a swipe)
+      if (Math.abs(touchSwipeDeltaX) < 10) {
+        e.preventDefault();
+        if (active && recharged && !transformed) {
+          goHero();
+        } else if (transformed && masterControl) {
+          transformed = false;
+          setWatchState("energy");
+          hourglassEl.classList.remove("red");
+          gsap.to(".alien", {
+            opacity: 1,
+            duration: 0.2
+          });
+          hourglassEl.style.opacity = "0";
+        }
+      }
+    }, {
+      passive: false
+    });
+    window.addEventListener("wheel", (e) => {
+      if (!active || (transformed && !masterControl)) return;
+      accumulatedScroll += e.deltaY;
+      if (Math.abs(accumulatedScroll) >= SCROLL_THRESHOLD) {
+        twistDial(accumulatedScroll > 0 ? "cw" : "ccw");
+        accumulatedScroll = 0;
+      }
+    }, {
+      passive: true
+    });
+    /* --- TOUCH SWIPE FOR DIAL --- */
+    let touchStartX = 0;
+    let touchSwipeDeltaX = 0;
+    const SWIPE_THRESHOLD = 50;
+    document.querySelector(".omnitrix").addEventListener("touchstart", (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchSwipeDeltaX = 0;
+    }, {
+      passive: true
+    });
+    document.querySelector(".omnitrix").addEventListener("touchmove", (e) => {
+      touchSwipeDeltaX = e.touches[0].clientX - touchStartX;
+    }, {
+      passive: true
+    });
+    document.querySelector(".omnitrix").addEventListener("touchend", (e) => {
+      if (!active || (transformed && !masterControl)) return;
+      if (Math.abs(touchSwipeDeltaX) >= SWIPE_THRESHOLD) {
+        twistDial(touchSwipeDeltaX < 0 ? "cw" : "ccw");
+        touchStartX = 0;
+        touchSwipeDeltaX = 0;
+      }
+    }, {
+      passive: true
+    });
+    window.addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+        e.preventDefault();
+        activate();
+      }
+      if (e.key === "ArrowRight" && active && !transformed) twistDial("cw");
+      if (e.key === "ArrowLeft" && active && !transformed) twistDial("ccw");
+      if (e.key === "t" && active && recharged && !transformed) goHero();
+      if ((e.key === "r" || e.key === "R") && active && !transformed) pickRandom();
+      if (e.key === "?" || e.key === "/") toggleKeys();
+      if ((e.key === "c" || e.key === "C")) toggleCinematic();
+      if (e.key === "Escape") {
+        document.getElementById('settingsPanel').classList.remove('open');
+        keysOverlay.classList.remove('open');
+        closeTTSModal();
+        if (document.body.classList.contains('cinematic')) toggleCinematic();
+      }
+    });
+    /* ══════════════════════════════════════════
+       CINEMATIC MODE
+    ══════════════════════════════════════════ */
+    let cinematicActive = false;
+
+    function toggleCinematic() {
+      cinematicActive = !cinematicActive;
+      document.body.classList.toggle('cinematic', cinematicActive);
+    }
+    /* ══════════════════════════════════════════
+       ALIEN IMAGE CROSSFADE
+       Replace src via opacity fade so swaps feel fluid
+    ══════════════════════════════════════════ */
+    function setAlienWithFade(src) {
+      if (!alienImage.src.endsWith(src.split('/').pop())) {
+        gsap.to(alienImage, {
+          opacity: 0,
+          duration: 0.1,
+          onComplete: () => {
+            alienImage.src = src;
+            if (active) gsap.to(alienImage, {
+              opacity: 1,
+              duration: 0.2
+            });
+          }
+        });
+      }
+    }
+    // Patch twistDial and pickRandom to use crossfade
+    const _origTwist = twistDial;
+    twistDial = function(direction) {
+      if (direction === "cw") {
+        dotsRotation += 30;
+        alienIdx = (alienIdx + 1) % ALIENS.length;
+      } else {
+        dotsRotation -= 30;
+        alienIdx = (alienIdx - 1 + ALIENS.length) % ALIENS.length;
+      }
+      gsap.to(".dots", {
+        rotation: dotsRotation,
+        duration: 0.3,
+        ease: "back.out(1.4)"
+      });
+      soundIdx = (soundIdx % 6) + 1;
+      twistSound.src = SOUNDS[`twist${soundIdx}`];
+      twistSound.currentTime = 0;
+      twistSound.play().catch(() => {});
+      setAlienWithFade(currentAlien().src);
+      updateHUD();
+    };
+    /* ══════════════════════════════════════════
+       SOUND VISUALIZER
+       Canvas bars that pulse to a fake waveform
+       synced to hover audio timing
+    ══════════════════════════════════════════ */
+    const vizCanvas = document.getElementById('soundViz');
+    const vizEl = vizCanvas;
+    const vizCtx = vizCanvas.getContext('2d');
+    const VIZ_BARS = 20;
+    let vizRunning = false;
+    let vizPhase = 0;
+    let vizEnergy = 0; // 0–1, animated up when hoverLoop fires
+    let vizRaf;
+
+    function vizTick() {
+      if (!vizRunning) return;
+      vizRaf = requestAnimationFrame(vizTick);
+      vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+      // Slowly decay energy each frame; it gets bumped by audio events
+      vizEnergy = Math.max(0, vizEnergy - 0.012);
+      vizPhase += 0.08;
+      const energyColor = getComputedStyle(document.documentElement)
+        .getPropertyValue('--active-energy').trim();
+      const W = vizCanvas.width;
+      const H = vizCanvas.height;
+      const barW = (W / VIZ_BARS) - 2;
+      for (let i = 0; i < VIZ_BARS; i++) {
+        // Layered sine waves create an organic waveform
+        const t = (i / VIZ_BARS) * Math.PI * 2;
+        const wave =
+          0.5 + 0.3 * Math.sin(t * 2 + vizPhase) +
+          0.15 * Math.sin(t * 5 - vizPhase * 1.3) +
+          0.05 * Math.sin(t * 9 + vizPhase * 0.7);
+        const amplitude = 4 + (H - 8) * wave * (0.15 + vizEnergy * 0.85);
+        const x = i * (barW + 2);
+        const y = (H - amplitude) / 2;
+        vizCtx.fillStyle = energyColor;
+        vizCtx.globalAlpha = 0.55 + vizEnergy * 0.45;
+        // Rounded mini-bars
+        const r = Math.min(barW / 2, amplitude / 2, 3);
+        vizCtx.beginPath();
+        vizCtx.roundRect(x, y, barW, amplitude, r);
+        vizCtx.fill();
+      }
+      vizCtx.globalAlpha = 1;
+    }
+
+    function startViz() {
+      vizEl.classList.add('visible');
+      vizRunning = true;
+      vizTick();
+    }
+
+    function stopViz() {
+      vizEl.classList.remove('visible');
+      vizRunning = false;
+      cancelAnimationFrame(vizRaf);
+      vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+    }
+    // Bump energy whenever hoverAudio fires
+    [hoverAudio1, hoverAudio2].forEach(a => {
+      a.addEventListener('play', () => {
+        vizEnergy = 1;
+      });
+    });
+    // Also bump on twist sounds for tactile feel
+    twistSound.addEventListener('play', () => {
+      vizEnergy = Math.min(1, vizEnergy + 0.4);
+    });
+    // Hook into activate / deactivate / transform
+    const _origStartHoverLoop = startHoverLoop;
+    startHoverLoop = function() {
+      _origStartHoverLoop();
+      startViz();
+    };
+    const _origStopHoverLoop = stopHoverLoop;
+    stopHoverLoop = function() {
+      _origStopHoverLoop();
+      stopViz();
+    };
+    /* ══════════════════════════════════════════
+       RECHARGE PROGRESS RING
+       Animates a ring during the recharge period
+    ══════════════════════════════════════════ */
+    const rechargeRingEl = document.getElementById('rechargeRing');
+    const ringFillEl = document.getElementById('ringFill');
+    const RING_CIRCUMF = 2 * Math.PI * 20; // r=20 → ~125.66
+    let rechargeRafId;
+    let rechargeStart;
+    let rechargeDuration;
+
+    function startRechargeRing(duration) {
+      rechargeRingEl.classList.add('visible');
+      ringFillEl.classList.remove('charged');
+      rechargeStart = performance.now();
+      rechargeDuration = duration;
+
+      function tick(now) {
+        const elapsed = now - rechargeStart;
+        const progress = Math.min(elapsed / rechargeDuration, 1);
+        const offset = RING_CIRCUMF * (1 - progress);
+        ringFillEl.style.strokeDashoffset = offset;
+        if (progress < 1) {
+          rechargeRafId = requestAnimationFrame(tick);
+        } else {
+          ringFillEl.classList.add('charged');
+          setTimeout(() => rechargeRingEl.classList.remove('visible'), 800);
+        }
+      }
+      rechargeRafId = requestAnimationFrame(tick);
+    }
+
+    function cancelRechargeRing() {
+      cancelAnimationFrame(rechargeRafId);
+      rechargeRingEl.classList.remove('visible');
+      ringFillEl.style.strokeDashoffset = RING_CIRCUMF;
+    }
+    // Patch startRecharge to drive the ring
+    const _origStartRecharge = startRecharge;
+    startRecharge = function(duration) {
+      startRechargeRing(duration);
+      _origStartRecharge(duration);
+    };
+    // Patch completeRecharge to also update the cinematic keybinding hint
+    const _origCompleteRecharge = completeRecharge;
+    completeRecharge = function() {
+      _origCompleteRecharge();
+      cancelRechargeRing();
+    };
+    /* ══════════════════════════════════════════
+       UPDATE KEYBOARD CHEATSHEET with C key
+    ══════════════════════════════════════════ */
+    // Inject the cinematic shortcut into the keys overlay
+    (function() {
+      const lastRow = document.querySelector('#keysOverlay .keys-close');
+      const row = document.createElement('div');
+      row.className = 'key-row';
+      row.innerHTML = '<div class="key-badge">C</div><div class="key-desc">Cinematic mode</div>';
+      lastRow.parentElement.insertBefore(row, lastRow);
+    })();
+  </script>
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
